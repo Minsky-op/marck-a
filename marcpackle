@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Arcade Nexus</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --bg: #050816;
+      --bg-alt: #0b1020;
+      --accent: #ff4b81;
+      --accent-soft: #ff9ac0;
+      --text: #f5f5f5;
+      --muted: #9ca3af;
+      --card: #111827;
+      --border: #1f2937;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --warning: #eab308;
+      --shadow: 0 18px 40px rgba(0,0,0,0.55);
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #1f2937 0, #020617 45%, #000 100%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      padding: 16px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: linear-gradient(90deg, #020617, #020617dd, #020617);
+      border-bottom: 1px solid #111827;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(16px);
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 12px;
+      background: radial-gradient(circle at 30% 20%, #f97316, #ec4899 40%, #6366f1 80%);
+      box-shadow: 0 0 18px rgba(236,72,153,0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 18px;
+    }
+
+    .logo-text-main {
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-size: 14px;
+    }
+
+    .logo-text-sub {
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+    }
+
+    nav {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .nav-btn {
+      border: 1px solid var(--border);
+      background: #020617;
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.18s ease;
+    }
+
+    .nav-btn span {
+      font-size: 14px;
+    }
+
+    .nav-btn:hover {
+      border-color: var(--accent-soft);
+      color: var(--text);
+      box-shadow: 0 0 18px rgba(248,113,113,0.35);
+    }
+
+    .nav-btn.primary {
+      background: linear-gradient(135deg, #ec4899, #f97316);
+      border-color: transparent;
+      color: #fff;
+      box-shadow: 0 0 22px rgba(236,72,153,0.7);
+    }
+
+    .nav-btn.primary:hover {
+      transform: translateY(-1px) scale(1.02);
+    }
+
+    main {
+      flex: 1;
+      padding: 24px 32px 40px;
+      max-width: 1200px;
+      width: 100%;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1.2fr);
+      gap: 24px;
+    }
+
+    @media (max-width: 900px) {
+      main {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+      }
+    }
+
+    .hero {
+      margin-bottom: 18px;
+    }
+
+    .hero-title {
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .hero-highlight {
+      background: linear-gradient(120deg, #f97316, #ec4899, #6366f1);
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+
+    .hero-subtitle {
+      font-size: 13px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      background: radial-gradient(circle at top left, #111827, #020617 70%);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      padding: 16px 16px 18px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: -40%;
+      background: radial-gradient(circle at top, rgba(236,72,153,0.12), transparent 55%);
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      pointer-events: none;
+    }
+
+    .card:hover::before {
+      opacity: 1;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .card-tag {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+    }
+
+    .card-body {
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .game-area {
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: var(--radius-md);
+      background: rgba(15,23,42,0.9);
+      border: 1px solid #1f2937;
+    }
+
+    .game-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .btn {
+      border-radius: 999px;
+      border: 1px solid #374151;
+      background: #020617;
+      color: var(--text);
+      padding: 6px 12px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .btn:hover {
+      border-color: var(--accent-soft);
+      color: #fff;
+      box-shadow: 0 0 12px rgba(236,72,153,0.4);
+    }
+
+    .btn.small {
+      padding: 4px 9px;
+      font-size: 12px;
+    }
+
+    .btn.success {
+      border-color: var(--success);
+      color: var(--success);
+    }
+
+    .btn.danger {
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    .status {
+      font-size: 13px;
+      margin-top: 4px;
+    }
+
+    .status.success {
+      color: var(--success);
+    }
+
+    .status.danger {
+      color: var(--danger);
+    }
+
+    .status.warning {
+      color: var(--warning);
+    }
+
+    .input {
+      background: #020617;
+      border-radius: 999px;
+      border: 1px solid #374151;
+      padding: 6px 10px;
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+      min-width: 0;
+    }
+
+    .input:focus {
+      border-color: var(--accent-soft);
+      box-shadow: 0 0 12px rgba(236,72,153,0.35);
+    }
+
+    .rps-options {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .rps-btn {
+      flex: 1;
+      text-align: center;
+    }
+
+    .rps-emoji {
+      font-size: 20px;
+      margin-right: 4px;
+    }
+
+    .click-box {
+      width: 100%;
+      height: 120px;
+      border-radius: var(--radius-md);
+      border: 1px dashed #4b5563;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+      font-size: 14px;
+      color: var(--muted);
+      transition: all 0.12s ease;
+      background: radial-gradient(circle at center, #020617, #020617);
+    }
+
+    .click-box.active {
+      border-style: solid;
+      border-color: var(--accent-soft);
+      color: #fff;
+      box-shadow: 0 0 18px rgba(236,72,153,0.5);
+      background: radial-gradient(circle at center, rgba(236,72,153,0.18), #020617);
+    }
+
+    /* AI assistant panel */
+    .assistant {
+      position: sticky;
+      top: 84px;
+      align-self: flex-start;
+    }
+
+    .assistant-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .assistant-title {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .assistant-status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: #22c55e;
+      box-shadow: 0 0 10px rgba(34,197,94,0.9);
+    }
+
+    .assistant-card {
+      background: radial-gradient(circle at top right, #111827, #020617 70%);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      padding: 14px 14px 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .assistant-log {
+      max-height: 260px;
+      overflow-y: auto;
+      padding: 8px;
+      border-radius: var(--radius-md);
+      background: rgba(15,23,42,0.9);
+      border: 1px solid #1f2937;
+      font-size: 13px;
+    }
+
+    .assistant-msg {
+      margin-bottom: 6px;
+    }
+
+    .assistant-msg span.role {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--muted);
+      display: block;
+      margin-bottom: 1px;
+    }
+
+    .assistant-msg.user {
+      color: #e5e7eb;
+    }
+
+    .assistant-msg.ai {
+      color: #c4b5fd;
+    }
+
+    .assistant-input-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .assistant-hint {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    footer {
+      padding: 10px 32px 18px;
+      font-size: 11px;
+      color: var(--muted);
+      text-align: center;
+      border-top: 1px solid #020617;
+      background: #020617;
+    }
+
+    a {
+      color: var(--accent-soft);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">
+      <div class="logo-icon">A</div>
+      <div>
+        <div class="logo-text-main">Arcade Nexus</div>
+        <div class="logo-text-sub">browser-based mini game hub</div>
+      </div>
+    </div>
+    <nav>
+      <button class="nav-btn" onclick="scrollToGames()">
+        <span>🎮</span> Games
+      </button>
+      <button class="nav-btn" onclick="scrollToAssistant()">
+        <span>🤖</span> AI Helper
+      </button>
+      <button class="nav-btn primary" onclick="cloakTab()">
+        <span>🕶️</span> About:Blank Cloak
+      </button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Left: Games -->
+    <section>
+      <div class="hero" id="games">
+        <div class="hero-title">
+          Drop into the <span class="hero-highlight">Arcade</span>
+        </div>
+        <div class="hero-subtitle">
+          quick matches · zero installs · full focus
+        </div>
+      </div>
+
+      <div class="grid">
+        <!-- Rock Paper Scissors -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Rock · Paper · Scissors</div>
+            <div class="card-tag">vs cpu</div>
+          </div>
+          <div class="card-body">
+            Outsmart the CPU in a classic best‑of‑infinite duel.
+            <div class="game-area">
+              <div class="rps-options">
+                <button class="btn rps-btn" onclick="playRPS('rock')">
+                  <span class="rps-emoji">🪨</span> Rock
+                </button>
+                <button class="btn rps-btn" onclick="playRPS('paper')">
+                  <span class="rps-emoji">📄</span> Paper
+                </button>
+                <button class="btn rps-btn" onclick="playRPS('scissors')">
+                  <span class="rps-emoji">✂️</span> Scissors
+                </button>
+              </div>
+              <div id="rpsResult" class="status">Make your move.</div>
+              <div id="rpsScore" class="status warning" style="margin-top:2px;">
+                You 0 · CPU 0
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Number Guess -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Number Guess</div>
+            <div class="card-tag">1–100</div>
+          </div>
+          <div class="card-body">
+            The system picked a secret number between 1 and 100. Can you find it in as few tries as possible?
+            <div class="game-area">
+              <div class="game-controls">
+                <input
+                  id="guessInput"
+                  class="input"
+                  type="number"
+                  min="1"
+                  max="100"
+                  placeholder="Enter your guess"
+                />
+                <button class="btn" onclick="submitGuess()">Guess</button>
+                <button class="btn small" onclick="resetGuessGame()">Reset</button>
+              </div>
+              <div id="guessStatus" class="status">Game ready. Take a shot.</div>
+              <div id="guessTries" class="status warning" style="margin-top:2px;">
+                Tries: 0
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Click Speed -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Click Speed Trial</div>
+            <div class="card-tag">10 seconds</div>
+          </div>
+          <div class="card-body">
+            How fast can you click in 10 seconds? Start the trial and tap the arena as many times as you can.
+            <div class="game-area">
+              <div class="game-controls">
+                <button class="btn success" onclick="startClickTrial()">Start Trial</button>
+                <button class="btn small" onclick="resetClickTrial()">Reset</button>
+              </div>
+              <div
+                id="clickBox"
+                class="click-box"
+                onclick="registerClick()"
+              >
+                Click here when the trial is active.
+              </div>
+              <div id="clickStatus" class="status">Status: idle.</div>
+              <div id="clickScore" class="status warning" style="margin-top:2px;">
+                Clicks: 0 · Time left: 10s
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Info / Tips -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Patch Notes</div>
+            <div class="card-tag">v1.0.0</div>
+          </div>
+          <div class="card-body">
+            <ul style="list-style:none; padding-left:0; font-size:13px; color:var(--muted);">
+              <li>• Added three instant‑play mini games.</li>
+              <li>• Introduced built‑in AI helper for quick questions.</li>
+              <li>• New About:Blank cloak button for distraction‑free focus.</li>
+              <li>• Responsive layout tuned for laptops and tablets.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right: AI Assistant -->
+    <aside class="assistant" id="assistant">
+      <div class="assistant-header">
+        <div>
+          <div class="assistant-title">Arcade Copilot</div>
+          <div class="assistant-hint">Ask about the games, rules, or basic questions.</div>
+        </div>
+        <div class="assistant-status-dot"></div>
+      </div>
+      <div class="assistant-card">
+        <div id="assistantLog" class="assistant-log">
+          <div class="assistant-msg ai">
+            <span class="role">AI</span>
+            Welcome to Arcade Nexus. Ask me anything about the games or general questions.
+          </div>
+        </div>
+        <div class="assistant-input-row">
+          <input
+            id="assistantInput"
+            class="input"
+            type="text"
+            placeholder="Type your question..."
+            onkeydown="if(event.key==='Enter'){handleAssistantQuestion();}"
+          />
+          <button class="btn" onclick="handleAssistantQuestion()">Send</button>
+        </div>
+        <div class="assistant-hint">
+          Tip: Try “How do I play Rock Paper Scissors?” or “Explain the number guess game.”
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <footer>
+    Arcade Nexus · Built with plain HTML, CSS, and JavaScript. Customize it and make it your own.
+  </footer>
+
+  <script>
+    // Smooth scroll helpers
+    function scrollToGames() {
+      document.getElementById('games').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    function scrollToAssistant() {
+      document.getElementById('assistant').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    // About:Blank cloaking
+    function cloakTab() {
+      const win = window.open('about:blank', '_blank');
+      if (!win) return; // popup blocked
+      const doc = win.document;
+      doc.open();
+      // Clone current document's HTML into the about:blank tab
+      const html = document.documentElement.cloneNode(true);
+      // Remove the cloak button's automatic re-cloaking to avoid loops
+      const scripts = html.getElementsByTagName('script');
+      for (let i = scripts.length - 1; i >= 0; i--) {
+        // keep scripts; this is a simple clone. If you want, you can strip them.
+      }
+      doc.write('<!DOCTYPE html>' + html.outerHTML);
+      doc.close();
+    }
+
+    // ----------------- Rock Paper Scissors -----------------
+    let rpsScoreUser = 0;
+    let rpsScoreCpu = 0;
+
+    function playRPS(userChoice) {
+      const options = ['rock', 'paper', 'scissors'];
+      const cpuChoice = options[Math.floor(Math.random() * options.length)];
+      let resultText = '';
+
+      if (userChoice === cpuChoice) {
+        resultText = `You chose ${userChoice}, CPU chose ${cpuChoice}. It’s a draw.`;
+      } else if (
+        (userChoice === 'rock' && cpuChoice === 'scissors') ||
+        (userChoice === 'paper' && cpuChoice === 'rock') ||
+        (userChoice === 'scissors' && cpuChoice === 'paper')
+      ) {
+        rpsScoreUser++;
+        resultText = `You chose ${userChoice}, CPU chose ${cpuChoice}. You win this round!`;
+      } else {
+        rpsScoreCpu++;
+        resultText = `You chose ${userChoice}, CPU chose ${cpuChoice}. CPU wins this round.`;
+      }
+
+      document.getElementById('rpsResult').textContent = resultText;
+      document.getElementById('rpsScore').textContent = `You ${rpsScoreUser} · CPU ${rpsScoreCpu}`;
+    }
+
+    // ----------------- Number Guess Game -----------------
+    let secretNumber = Math.floor(Math.random() * 100) + 1;
+    let guessTries = 0;
+
+    function submitGuess() {
+      const input = document.getElementById('guessInput');
+      const value = parseInt(input.value, 10);
+      const status = document.getElementById('guessStatus');
+      const triesLabel = document.getElementById('guessTries');
+
+      if (isNaN(value) || value < 1 || value > 100) {
+        status.textContent = 'Enter a number between 1 and 100.';
+        status.className = 'status warning';
+        return;
+      }
+
+      guessTries++;
+      if (value === secretNumber) {
+        status.textContent = `Correct! The number was ${secretNumber}. Press Reset to play again.`;
+        status.className = 'status success';
+      } else if (value < secretNumber) {
+        status.textContent = 'Too low. Try a higher number.';
+        status.className = 'status';
+      } else {
+        status.textContent = 'Too high. Try a lower number.';
+        status.className = 'status';
+      }
+
+      triesLabel.textContent = `Tries: ${guessTries}`;
+      input.value = '';
+      input.focus();
+    }
+
+    function resetGuessGame() {
+      secretNumber = Math.floor(Math.random() * 100) + 1;
+      guessTries = 0;
+      document.getElementById('guessStatus').textContent = 'Game reset. New number picked.';
+      document.getElementById('guessStatus').className = 'status';
+      document.getElementById('guessTries').textContent = 'Tries: 0';
+      document.getElementById('guessInput').value = '';
+    }
+
+    // ----------------- Click Speed Trial -----------------
+    let clickActive = false;
+    let clickCount = 0;
+    let clickTimeLeft = 10;
+    let clickTimerId = null;
+
+    function startClickTrial() {
+      if (clickActive) return;
+      clickActive = true;
+      clickCount = 0;
+      clickTimeLeft = 10;
+      updateClickStatus();
+      const box = document.getElementById('clickBox');
+      box.classList.add('active');
+      box.textContent = 'Click as fast as you can!';
+      clickTimerId = setInterval(() => {
+        clickTimeLeft--;
+        if (clickTimeLeft <= 0) {
+          clearInterval(clickTimerId);
+          clickActive = false;
+          document.getElementById('clickStatus').textContent =
+            'Trial finished. Check your score!';
+          document.getElementById('clickStatus').className = 'status success';
+          box.classList.remove('active');
+          box.textContent = 'Trial finished. Start again to retry.';
+        }
+        updateClickStatus();
+      }, 1000);
+    }
+
+    function registerClick() {
+      if (!clickActive) return;
+      clickCount++;
+      updateClickStatus();
+    }
+
+    function updateClickStatus() {
+      document.getElementById('clickScore').textContent =
+        `Clicks: ${clickCount} · Time left: ${clickTimeLeft}s`;
+      document.getElementById('clickStatus').textContent =
+        clickActive ? 'Status: trial running.' : 'Status: idle.';
+      document.getElementById('clickStatus').className =
+        'status' + (clickActive ? ' warning' : '');
+    }
+
+    function resetClickTrial() {
+      clickActive = false;
+      clickCount = 0;
+      clickTimeLeft = 10;
+      if (clickTimerId) clearInterval(clickTimerId);
+      document.getElementById('clickScore').textContent =
+        'Clicks: 0 · Time left: 10s';
+      document.getElementById('clickStatus').textContent = 'Status: idle.';
+      document.getElementById('clickStatus').className = 'status';
+      const box = document.getElementById('clickBox');
+      box.classList.remove('active');
+      box.textContent = 'Click here when the trial is active.';
+    }
+
+    // ----------------- Simple AI Helper -----------------
+    const qaPairs = [
+      {
+        keywords: ['rock', 'paper', 'scissors', 'rps'],
+        answer:
+          'Rock beats scissors, scissors beats paper, and paper beats rock. Choose one and the CPU chooses randomly.'
+      },
+      {
+        keywords: ['number', 'guess', '100'],
+        answer:
+          'In Number Guess, the system picks a number from 1 to 100. You guess and it tells you if you are too high or too low.'
+      },
+      {
+        keywords: ['click', 'speed', 'trial'],
+        answer:
+          'In Click Speed Trial, press “Start Trial” and click the arena as many times as you can in 10 seconds.'
+      },
+      {
+        keywords: ['how', 'play', 'games'],
+        answer:
+          'Each card on the left is a mini game. Read its description and use the buttons or inputs inside the card.'
+      },
+      {
+        keywords: ['who', 'made', 'this'],
+        answer:
+          'This is a demo arcade site built with plain HTML, CSS, and JavaScript. You can fork it and customize it.'
+      }
+    ];
+
+    function handleAssistantQuestion() {
+      const input = document.getElementById('assistantInput');
+      const text = input.value.trim();
+      if (!text) return;
+
+      appendAssistantMessage('user', text);
+      input.value = '';
+
+      const lower = text.toLowerCase();
+      let bestAnswer = null;
+
+      for (const pair of qaPairs) {
+        const matched = pair.keywords.some((k) => lower.includes(k));
+        if (matched) {
+          bestAnswer = pair.answer;
+          break;
+        }
+      }
+
+      if (!bestAnswer) {
+        bestAnswer =
+          "I don’t have a perfect answer for that, but I’m designed mainly to explain these mini games and basic concepts. Try asking about Rock Paper Scissors, Number Guess, or Click Speed Trial.";
+      }
+
+      setTimeout(() => {
+        appendAssistantMessage('ai', bestAnswer);
+      }, 250);
+    }
+
+    function appendAssistantMessage(role, text) {
+      const log = document.getElementById('assistantLog');
+      const div = document.createElement('div');
+      div.className = 'assistant-msg ' + role;
+      const roleSpan = document.createElement('span');
+      roleSpan.className = 'role';
+      roleSpan.textContent = role === 'user' ? 'You' : 'AI';
+      div.appendChild(roleSpan);
+      div.appendChild(document.createTextNode(text));
+      log.appendChild(div);
+      log.scrollTop = log.scrollHeight;
+    }
+  </script>
+</body>
+</html>
